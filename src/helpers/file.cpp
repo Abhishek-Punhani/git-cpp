@@ -46,7 +46,7 @@ string makeTreeBlobFromFile(const string &filePath, const string &entryName)
 
 string write_tree_blob(int &cnt, string &content)
 {
-    string tree_blob = "tree" + to_string(cnt) + '\0' + content;
+    string tree_blob = "tree " + to_string(content.size()) + '\0' + content;
     string zlib_compressed = compressZlib(content);
     string sha = sha1(tree_blob);
     string dir = sha.substr(0, 2);
