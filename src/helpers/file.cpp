@@ -56,7 +56,7 @@ string write_tree_blob(int &cnt, string &content)
     return sha;
 }
 
-string map_directory(path p, std::error_code ec)
+pair<string,string> map_directory(path p, std::error_code ec)
 {
     static int cnt = 0;
     string content = "";
@@ -77,7 +77,7 @@ string map_directory(path p, std::error_code ec)
             {
                 throw runtime_error("Error reading directory: " + ec.message());
             }
-            map_directory(entry.path(), ec);
+            content+=map_directory(entry.path(), ec).first;
         }
     }
     else
@@ -85,7 +85,8 @@ string map_directory(path p, std::error_code ec)
         string filename = p.filename().string();
         content += makeTreeBlobFromFile(p, filename);
     }
-    return write_tree_blob(cnt, content);
+    string sha=write_tree_blob(cnt, content);
+    return {content,sha};
 }
 path findRepoRoot(path start)
 {

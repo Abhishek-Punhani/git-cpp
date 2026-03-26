@@ -10,7 +10,7 @@ int handleWriteTree(int argc, char *argv[])
     {
         return error("Path does not exist: " + p.string());
     }
-    string tree_blob = map_directory(p, ec);
-    cout << tree_blob << endl;
+    string sha = map_directory(p, ec).second;
+    cout << sha << endl;
     return 0;
 }
