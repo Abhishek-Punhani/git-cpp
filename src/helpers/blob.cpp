@@ -8,5 +8,5 @@ string to_tree_blob(string &name, int mode, string content)
     string file = sha.substr(2);
     string objPath = ".git/objects/" + dir + "/" + file;
     writeFileContents(objPath, compressZlib(blobObj));
-    return to_string(mode) + " " + name + '\0' + sha1_byte(blobObj);
+    return blob_string;
 }
