@@ -70,7 +70,7 @@ string map_directory(path p, std::error_code ec)
         {
             if (ec)
             {
-               throw runtime_error("Error reading directory: " + ec.message());
+                throw runtime_error("Error reading directory: " + ec.message());
             }
             map_directory(entry.path(), ec);
         }
@@ -81,4 +81,18 @@ string map_directory(path p, std::error_code ec)
         content += makeTreeBlobFromFile(p, filename);
     }
     return write_tree_blob(cnt, content);
+}
+path findRepoRoot(path start)
+{
+    error_code ec;
+    path cur = absolute(start, ec);
+    while (!cur.empty())
+    {
+        if (exists(cur / ".git", ec))
+            return cur;
+        if (cur == cur.root_path())
+            break;
+        cur = cur.parent_path();
+    }
+    return start; // fallback
 }

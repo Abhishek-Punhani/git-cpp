@@ -4,8 +4,7 @@ int handleCatFile(int argc, char *argv[])
 {
     if (argc < 4)
     {
-        cerr << "Usage: cat-file -p <object_sha>\n";
-        return EXIT_FAILURE;
+       return error("Usage: cat-file -p <object_sha>");
     }
 
     string mode = argv[2];
