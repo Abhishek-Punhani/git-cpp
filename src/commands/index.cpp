@@ -16,6 +16,8 @@ int handleCommands(int argc, char *argv[])
         return handleHashObject(argc, argv);
     else if (command == "ls-tree")
         return handleLsTree(argc, argv);
+    else if (command == "write-tree")
+        return handleWriteTree(argc, argv);
     else
     {
         return error("Unknown command " + command);

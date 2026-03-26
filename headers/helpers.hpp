@@ -1,7 +1,9 @@
-#ifndef COMMANDS_HPP
-#define COMMANDS_HPP
+#ifndef HELPERS_HPP
+#define HELPERS_HPP
+
 #include <bits/stdc++.h>
 using namespace std;
+using namespace filesystem;
 string decompressZlib(const string &compressed);
 string sha1(const string &input);
 string compressZlib(const string &input);
@@ -9,4 +11,8 @@ int error(const string &msg);
 // File helpers
 string readFileContents(const string &path);
 void writeFileContents(const string &path, const string &data);
+string makeTreeBlobFromFile(const string &filePath, const string &entryName);
+string to_tree_blob(string &name, int mode, string content);
+void write_tree_blob(int &cnt, string &content);
+string map_directory(path p, error_code ec);
 #endif

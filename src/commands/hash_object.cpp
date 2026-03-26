@@ -14,7 +14,6 @@ int handleHashObject(int argc, char *argv[])
         return EXIT_FAILURE;
     }
     string arg = static_cast<string>(argv[3]);
-    // If `arg` is a path to a file, read its contents; otherwise treat it as literal data
     try
     {
         if (exists(path(arg)))

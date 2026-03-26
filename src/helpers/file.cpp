@@ -1,4 +1,4 @@
-#include <headers/helpers.hpp>
+#include <headers/commands.hpp>
 #include <filesystem>
 #include <fstream>
 
@@ -17,4 +17,68 @@ void writeFileContents(const string &pathStr, const string &data)
     if (!ofs)
         throw runtime_error("Failed to open file for writing: " + pathStr);
     ofs.write(data.data(), static_cast<std::streamsize>(data.size()));
+}
+
+string makeTreeBlobFromFile(const string &filePath, const string &entryName)
+{
+    error_code ec;
+    auto st = status(path(filePath), ec);
+    if (ec)
+    {
+        throw runtime_error("Error getting status: " + ec.message());
+    }
+    auto pms = st.permissions();
+    int mode = REGULAR_FILE;
+    if ((pms & perms::owner_exec) != perms::none ||
+        (pms & perms::group_exec) != perms::none ||
+        (pms & perms::others_exec) != perms::none)
+    {
+        mode = EXECUTABLE_FILE;
+    }
+    string name = entryName;
+    return to_tree_blob(name, mode, readFileContents(filePath));
+}
+
+void write_tree_blob(int &cnt, string &content)
+{
+    string tree_blob = "tree" + to_string(cnt) + '\0' + content;
+    string zlib_compressed = compressZlib(content);
+    string sha = sha1(tree_blob);
+    string dir = sha.substr(0, 2);
+    string file_name = sha.substr(3);
+    string path = ".git/objects/" + dir + "/" + file_name;
+    writeFileContents(path, zlib_compressed);
+}
+
+string map_directory(path p, std::error_code ec)
+{
+    static int cnt = 0;
+    string content = "";
+    if (is_directory(p, ec))
+    {
+        vector<directory_entry> entries;
+        for (auto &entry : directory_iterator(p, ec))
+        {
+            entries.push_back(entry);
+        }
+
+        sort(entries.begin(), entries.end(), [](const directory_entry &a, const directory_entry &b)
+             { return a.path().filename().string() < b.path().filename().string(); });
+
+        for (auto &entry : entries)
+        {
+            if (ec)
+            {
+                error("Error reading directory: " + ec.message());
+            }
+            map_directory(entry.path(), ec);
+        }
+    }
+    else
+    {
+        string filename = p.filename().string();
+        content += makeTreeBlobFromFile(p, filename);
+    }
+    write_tree_blob(cnt, content);
+    return content;
 }
