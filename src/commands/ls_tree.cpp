@@ -16,7 +16,7 @@ int handleLsTree(int argc, char *argv[])
     string sha = static_cast<string>(argv[3]);
     string dir = sha.substr(0, 2);
     string file_name = sha.substr(2);
-    string path = "/objects/" + dir + "/" + file_name;
+    string path = ".git/objects/" + dir + "/" + file_name;
     ifstream file(path, ios::binary);
     if (!file.is_open())
     {
