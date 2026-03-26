@@ -13,9 +13,14 @@ string readFileContents(const string &pathStr)
 
 void writeFileContents(const string &pathStr, const string &data)
 {
-    std::ofstream ofs(pathStr, ios::binary);
+    std::filesystem::path p(pathStr);
+    if (!p.parent_path().empty())
+        std::filesystem::create_directories(p.parent_path());
+
+    std::ofstream ofs(pathStr, ios::binary | ios::trunc);
     if (!ofs)
         throw runtime_error("Failed to open file for writing: " + pathStr);
+
     ofs.write(data.data(), static_cast<std::streamsize>(data.size()));
 }
 

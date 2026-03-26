@@ -3,10 +3,7 @@ int handleWriteTree(int argc, char *argv[])
 {
     path p;
     vector<string> blobs;
-    if (argc > 1)
-        return error("Usage: write-tree");
-    else
-         p = findRepoRoot(current_path());
+    p = findRepoRoot(current_path());
 
     error_code ec;
     if (!exists(p, ec))
