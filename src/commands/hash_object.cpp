@@ -19,7 +19,6 @@ int handleHashObject(int argc, char *argv[])
         cerr << "Invalid object string.\n";
         return EXIT_FAILURE;
     }
-    string sha = sha1(arg);
     {
         ifstream ifs(arg, ios::binary);
         if (ifs)
@@ -40,13 +39,13 @@ int handleHashObject(int argc, char *argv[])
             }
             ifs.close();
             arg = std::move(file_data);
-            sha = sha1(arg);
         }
     }
-    string dir = sha.substr(0, 2);
-    string file_name = sha.substr(2);
     string header = "blob " + to_string(arg.size()) + '\0';
     string content = header + arg;
+    string sha = sha1(content);
+    string dir = sha.substr(0, 2);
+    string file_name = sha.substr(2);
     string zlib_compressed = compressZlib(content);
     try
     {
@@ -66,6 +65,6 @@ int handleHashObject(int argc, char *argv[])
     }
     ofs.write(zlib_compressed.data(), static_cast<std::streamsize>(zlib_compressed.size()));
     ofs.close();
-    cout<<sha<<endl;
+    cout << sha << endl;
     return EXIT_SUCCESS;
 }
