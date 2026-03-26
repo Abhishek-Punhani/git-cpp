@@ -12,6 +12,7 @@ int handleCommands(int argc, char *argv[])
     if (command == "init")    return handleInit(argc, argv);
     else if (command == "cat-file")     return handleCatFile(argc, argv);
     else if (command=="hash-object") return handleHashObject(argc,argv);
+    else if (command=="ls-tree") return handleLsTree(argc,argv);
     else
     {
         cerr << "Unknown command " << command << '\n';
