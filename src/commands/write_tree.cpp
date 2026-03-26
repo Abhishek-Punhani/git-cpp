@@ -11,7 +11,7 @@ int handleWriteTree(int argc, char *argv[])
     error_code ec;
     if (!exists(p, ec))
     {
-        error("Path does not exist: " + p.string());
+       return error("Path does not exist: " + p.string());
     }
     string tree_blob = map_directory(p, ec);
     cout << tree_blob << endl;

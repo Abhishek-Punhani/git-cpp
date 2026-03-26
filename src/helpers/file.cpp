@@ -39,7 +39,7 @@ string makeTreeBlobFromFile(const string &filePath, const string &entryName)
     return to_tree_blob(name, mode, readFileContents(filePath));
 }
 
-void write_tree_blob(int &cnt, string &content)
+string write_tree_blob(int &cnt, string &content)
 {
     string tree_blob = "tree" + to_string(cnt) + '\0' + content;
     string zlib_compressed = compressZlib(content);
@@ -48,6 +48,7 @@ void write_tree_blob(int &cnt, string &content)
     string file_name = sha.substr(3);
     string path = ".git/objects/" + dir + "/" + file_name;
     writeFileContents(path, zlib_compressed);
+    return sha;
 }
 
 string map_directory(path p, std::error_code ec)
@@ -69,7 +70,7 @@ string map_directory(path p, std::error_code ec)
         {
             if (ec)
             {
-                error("Error reading directory: " + ec.message());
+               throw runtime_error("Error reading directory: " + ec.message());
             }
             map_directory(entry.path(), ec);
         }
@@ -79,6 +80,5 @@ string map_directory(path p, std::error_code ec)
         string filename = p.filename().string();
         content += makeTreeBlobFromFile(p, filename);
     }
-    write_tree_blob(cnt, content);
-    return content;
+    return write_tree_blob(cnt, content);
 }

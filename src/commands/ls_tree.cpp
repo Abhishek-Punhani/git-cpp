@@ -3,15 +3,13 @@ int handleLsTree(int argc, char *argv[])
 {
     if (argc < 4)
     {
-        cerr << "Usage: ls-tree --name-only <tree_sha>\n";
-        return EXIT_FAILURE;
+       return error("Usage: ls-tree --name-only <tree_sha>");
     }
 
     string mode = argv[2];
     if (mode != "--name-only")
     {
-        cerr << mode << '\n';
-        return EXIT_FAILURE;
+       return error("mode not supported");
     }
     string sha = static_cast<string>(argv[3]);
     string dir = sha.substr(0, 2);

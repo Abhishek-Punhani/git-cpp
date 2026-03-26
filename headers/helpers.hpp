@@ -13,6 +13,6 @@ string readFileContents(const string &path);
 void writeFileContents(const string &path, const string &data);
 string makeTreeBlobFromFile(const string &filePath, const string &entryName);
 string to_tree_blob(string &name, int mode, string content);
-void write_tree_blob(int &cnt, string &content);
+string write_tree_blob(int &cnt, string &content);
 string map_directory(path p, error_code ec);
 #endif
