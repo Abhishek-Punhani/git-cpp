@@ -4,8 +4,7 @@ int handleCommands(int argc, char *argv[])
 {
     if (argc < 2)
     {
-        cerr << "No command provided\n";
-        return EXIT_FAILURE;
+        return error("No command provided");
     }
 
     string command = argv[1];
@@ -19,8 +18,7 @@ int handleCommands(int argc, char *argv[])
         return handleLsTree(argc, argv);
     else
     {
-        cerr << "Unknown command " << command << '\n';
-        return EXIT_FAILURE;
+        return error("Unknown command " + command);
     }
 
     return EXIT_SUCCESS;

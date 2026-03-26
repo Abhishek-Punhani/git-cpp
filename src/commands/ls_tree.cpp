@@ -20,8 +20,7 @@ int handleLsTree(int argc, char *argv[])
     ifstream file(path, ios::binary);
     if (!file.is_open())
     {
-        cerr << "Error: cannot open file " << path << endl;
-        return EXIT_FAILURE;
+        return error("cannot open file " + path);
     }
     string content((istreambuf_iterator<char>(file)), istreambuf_iterator<char>());
     file.close();

@@ -1,4 +1,4 @@
-#include<headers/commands.hpp>
+#include <headers/commands.hpp>
 
 int main(int argc, char *argv[])
 {
@@ -6,9 +6,8 @@ int main(int argc, char *argv[])
     cerr << unitbuf;
     if (argc < 2)
     {
-        cerr << "No command provided.\n";
-        return EXIT_FAILURE;
+        return error("No command provided.");
     }
 
-    return handleCommands(argc,argv);
+    return handleCommands(argc, argv);
 }

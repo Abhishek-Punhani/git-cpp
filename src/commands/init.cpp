@@ -15,16 +15,14 @@ int handleInit(int argc, char *argv[])
         }
         else
         {
-            cerr << "Failed to create .git/HEAD file.\n";
-            return EXIT_FAILURE;
+            return error("Failed to create .git/HEAD file.");
         }
         cout << "Initialized git directory\n";
         return EXIT_SUCCESS;
     }
     catch (const filesystem_error &e)
     {
-        cerr << e.what() << '\n';
-        return EXIT_FAILURE;
+        return error(string(e.what()));
     }
 
     return EXIT_SUCCESS;

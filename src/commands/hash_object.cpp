@@ -45,15 +45,13 @@ int handleHashObject(int argc, char *argv[])
     }
     catch (const exception &e)
     {
-        cerr << "Failed to create object directory: " << e.what() << '\n';
-        return EXIT_FAILURE;
+        return error("Failed to create object directory: " + string(e.what()));
     }
     string path = ".git/objects/" + dir + "/" + file_name;
     ofstream ofs(path, ios::binary);
     if (!ofs)
     {
-        cerr << "Failed to write object file.\n";
-        return EXIT_FAILURE;
+        return error("Failed to write object file.");
     }
     ofs.write(zlib_compressed.data(), static_cast<streamsize>(zlib_compressed.size()));
     ofs.close();

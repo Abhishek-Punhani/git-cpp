@@ -17,22 +17,19 @@ int handleCatFile(int argc, char *argv[])
     string arg = static_cast<string>(argv[3]);
     if (arg.size() < 3)
     {
-        cerr << "Invalid object hash.\n";
-        return EXIT_FAILURE;
+        return error("Invalid object hash.");
     }
     string dir = arg.substr(0, 2);
     string file_name = arg.substr(2);
     path objectPath = ".git/objects/" + dir + "/" + file_name;
     if (!exists(objectPath))
     {
-        cerr << "Object not found.\n";
-        return EXIT_FAILURE;
+        return error("Object not found.");
     }
     ifstream objectFile(objectPath, ios::binary);
     if (!objectFile.is_open())
     {
-        cerr << "Failed to open object file.\n";
-        return EXIT_FAILURE;
+        return error("Failed to open object file.");
     }
     string content((istreambuf_iterator<char>(objectFile)), istreambuf_iterator<char>());
     objectFile.close();
@@ -44,8 +41,7 @@ int handleCatFile(int argc, char *argv[])
     }
     catch (const exception &e)
     {
-        cerr << "Failed to decompress object file.\n";
-        return EXIT_FAILURE;
+        return error("Failed to decompress object file.");
     }
 
     size_t nullPos = decompressed.find('\0');
