@@ -80,12 +80,14 @@ pair<string, string> map_directory(path p, std::error_code ec)
                 throw runtime_error("Error reading directory: " + ec.message());
             }
             content += map_directory(entry.path(), ec).first;
+            cnt++;
         }
     }
     else
     {
         string filename = p.filename().string();
         content += makeTreeBlobFromFile(p, filename);
+        cnt++;
     }
     string sha = write_tree_blob(cnt, content);
     return {content, sha};
