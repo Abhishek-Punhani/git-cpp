@@ -14,24 +14,17 @@ int handleHashObject(int argc, char *argv[])
         return EXIT_FAILURE;
     }
     string arg = static_cast<string>(argv[3]);
-        ifstream ifs(arg, ios::binary);
-        if (ifs)
+    // If `arg` is a path to a file, read its contents; otherwise treat it as literal data
+    try
+    {
+        if (exists(path(arg)))
         {
-            ifs.seekg(0, ios::end);
-            std::streamoff size = ifs.tellg();
-            ifs.seekg(0, ios::beg);
-            string file_data;
-            if (size > 0)
-            {
-                file_data.resize(static_cast<size_t>(size));
-                ifs.read(&file_data[0], size);
-            }
-            else
-            {
-                file_data.assign(istreambuf_iterator<char>(ifs), istreambuf_iterator<char>());
-            }
-            ifs.close();
-            arg = std::move(file_data);
+            arg = readFileContents(arg);
+        }
+    }
+    catch (const exception &e)
+    {
+        // If reading as file failed, proceed treating `arg` as literal content
     }
     string header = "blob " + to_string(arg.size()) + '\0';
     string content = header + arg;
@@ -48,13 +41,14 @@ int handleHashObject(int argc, char *argv[])
         return error("Failed to create object directory: " + string(e.what()));
     }
     string path = ".git/objects/" + dir + "/" + file_name;
-    ofstream ofs(path, ios::binary);
-    if (!ofs)
+    try
     {
-        return error("Failed to write object file.");
+        writeFileContents(path, zlib_compressed);
     }
-    ofs.write(zlib_compressed.data(), static_cast<streamsize>(zlib_compressed.size()));
-    ofs.close();
+    catch (const exception &e)
+    {
+        return error(string("Failed to write object file: ") + e.what());
+    }
     cout << sha << endl;
     return EXIT_SUCCESS;
 }

@@ -26,13 +26,15 @@ int handleCatFile(int argc, char *argv[])
     {
         return error("Object not found.");
     }
-    ifstream objectFile(objectPath, ios::binary);
-    if (!objectFile.is_open())
+    string content;
+    try
     {
-        return error("Failed to open object file.");
+        content = readFileContents(objectPath.string());
     }
-    string content((istreambuf_iterator<char>(objectFile)), istreambuf_iterator<char>());
-    objectFile.close();
+    catch (const exception &e)
+    {
+        return error(string("Failed to open object file: ") + e.what());
+    }
 
     string decompressed;
     try

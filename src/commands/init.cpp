@@ -7,15 +7,13 @@ int handleInit(int argc, char *argv[])
         create_directory(".git");
         create_directory(".git/objects");
         create_directory(".git/refs");
-        ofstream headFile(".git/HEAD");
-        if (headFile.is_open())
+        try
         {
-            headFile << "ref: refs/heads/main\n";
-            headFile.close();
+            writeFileContents(".git/HEAD", string("ref: refs/heads/main\n"));
         }
-        else
+        catch (const exception &e)
         {
-            return error("Failed to create .git/HEAD file.");
+            return error(string("Failed to create .git/HEAD file: ") + e.what());
         }
         cout << "Initialized git directory\n";
         return EXIT_SUCCESS;
