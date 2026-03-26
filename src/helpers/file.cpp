@@ -44,28 +44,27 @@ string makeTreeBlobFromFile(const string &filePath, const string &entryName)
     return to_tree_blob(name, mode, readFileContents(filePath));
 }
 
-string write_tree_blob(int &cnt, string &content)
+string write_tree_blob(const string &content)
 {
     string tree_blob = "tree " + to_string(content.size()) + '\0' + content;
-    string zlib_compressed = compressZlib(content);
+    string zlib_compressed = compressZlib(tree_blob);
     string sha = sha1(tree_blob);
     string dir = sha.substr(0, 2);
     string file_name = sha.substr(2);
     string path = ".git/objects/" + dir + "/" + file_name;
     writeFileContents(path, zlib_compressed);
-    return sha1(tree_blob);
+    return sha;
 }
 
 pair<string, string> map_directory(path p, std::error_code ec)
 {
-    static int cnt = 0;
     string content = "";
     if (is_directory(p, ec))
     {
         vector<directory_entry> entries;
         for (auto &entry : directory_iterator(p, ec))
         {
-            if (p.filename().string() == ".git")
+            if (entry.path().filename().string() == ".git")
                 continue;
             entries.push_back(entry);
         }
@@ -80,16 +79,13 @@ pair<string, string> map_directory(path p, std::error_code ec)
                 throw runtime_error("Error reading directory: " + ec.message());
             }
             content += map_directory(entry.path(), ec).first;
-            cnt++;
         }
     }
     else
     {
-        string filename = p.filename().string();
-        content += makeTreeBlobFromFile(p, filename);
-        cnt++;
+        content = makeTreeBlobFromFile(p.string(), p.filename().string());
     }
-    string sha = write_tree_blob(cnt, content);
+    string sha = write_tree_blob(content);
     return {content, sha};
 }
 path findRepoRoot(path start)

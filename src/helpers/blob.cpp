@@ -1,8 +1,8 @@
 #include <headers/commands.hpp>
-string to_tree_blob(string &name, int mode, string content)
+string to_tree_blob(const string &name, int mode, const string &content)
 {
-    string blob_string = to_string(mode) + " " + name + '\0' + sha1_byte(content);
     string blobObj = "blob " + to_string(content.size()) + '\0' + content;
+    string blob_string = to_string(mode) + " " + name + '\0' + sha1_byte(blobObj);
     string sha = sha1(blobObj);
     string dir = sha.substr(0, 2);
     string file = sha.substr(2);
