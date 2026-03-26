@@ -1,5 +1,5 @@
 #include <headers/commands.hpp>
-int handleLstree(int argc, char *argv[])
+int handleLsTree(int argc, char *argv[])
 {
     if (argc < 4)
     {
@@ -25,18 +25,21 @@ int handleLstree(int argc, char *argv[])
     }
     string content((istreambuf_iterator<char>(file)), istreambuf_iterator<char>());
     file.close();
-    string decompressed=decompressZlib(content);
+    string decompressed = decompressZlib(content);
     size_t nullPos = decompressed.find('\0');
     size_t i = nullPos + 1;
-    while (i < decompressed.size()) {
+    while (i < decompressed.size())
+    {
         // Find space after mode
         size_t spacePos = decompressed.find(' ', i);
-        if (spacePos == string::npos) break;
+        if (spacePos == string::npos)
+            break;
         string mode = decompressed.substr(i, spacePos - i);
 
         // Find null after name
         size_t nullPosEntry = decompressed.find('\0', spacePos);
-        if (nullPosEntry == string::npos) break;
+        if (nullPosEntry == string::npos)
+            break;
         string name = decompressed.substr(spacePos + 1, nullPosEntry - spacePos - 1);
 
         // Skip SHA (20 bytes)
